@@ -1,3 +1,13 @@
+---
+title: Brain Tumor Detection
+emoji: 🧠
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Brain Tumor MRI Classification Platform
 
 An end-to-end Deep Learning and Computer Vision application built to classify brain MRI scans into four distinct categories and automatically generate comprehensive clinical diagnostic reports.
@@ -22,7 +32,7 @@ An end-to-end Deep Learning and Computer Vision application built to classify br
    ```bash
    git clone [https://github.com/Abhinav1296/brain-tumor-mri-classifier.git](https://github.com/Abhinav1296/brain-tumor-mri-classifier.git)
    cd brain-tumor-mri-classifier
-
+   
 2. Install Dependencies:
     ```bash
     pip install -r requirements.txt
