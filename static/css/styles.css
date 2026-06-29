@@ -1,0 +1,176 @@
+body {
+    font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    background: linear-gradient(-45deg, #232526, #00b894, #0984e3, #414345, #232526);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    position: relative;
+}
+@keyframes gradientBG {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+#particles-js {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+#svg-neuron-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.12;
+}
+
+.container {
+    background: rgba(255,255,255,0.60);
+    max-width: 800px;
+    margin: 60px auto;
+    border-radius: 28px;
+    box-shadow: 0 8px 40px rgba(44, 62, 80, 0.18);
+    padding: 48px 32px 36px 32px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    backdrop-filter: blur(18px);
+    animation: fadeIn 1s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.92);}
+    to { opacity: 1; transform: scale(1);}
+}
+
+.result-flex {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+    gap: 36px;
+    margin: 0 auto;
+}
+
+.result-image {
+    flex: 0 0 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: slideInLeft 0.8s cubic-bezier(.68,-0.55,.27,1.55);
+}
+
+@keyframes slideInLeft {
+    0% { opacity: 0; transform: translateX(-100px);}
+    100% { opacity: 1; transform: translateX(0);}
+}
+
+.result-card {
+    flex: 1 1 340px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: rgba(255,255,255,0.65);
+    box-shadow: 0 4px 32px rgba(44,62,80,0.13);
+    border-radius: 18px;
+    padding: 36px 32px 28px 32px;
+    margin-left: -40px;
+    backdrop-filter: blur(18px);
+    animation: slideInRight 0.8s cubic-bezier(.68,-0.55,.27,1.55);
+}
+
+@keyframes slideInRight {
+    0% { opacity: 0; transform: translateX(100px);}
+    100% { opacity: 1; transform: translateX(0);}
+}
+
+.result-card h2, .result-card h3, .result-card ul {
+    opacity: 0;
+    animation: fadeAppear 0.6s forwards;
+}
+.result-card h2 { animation-delay: 0.5s;}
+.result-card h3 { animation-delay: 0.7s;}
+.result-card ul { animation-delay: 0.9s;}
+
+@keyframes fadeAppear {
+    to { opacity: 1;}
+}
+
+.result-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 1.08rem;
+}
+
+.result-card li {
+    padding: 7px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.result-card li:last-child {
+    border-bottom: none;
+}
+
+a {
+    display: inline-block;
+    margin-top: 24px;
+    color: #0984e3;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: #00b894;
+}
+
+@media (max-width: 900px) {
+    .result-flex { flex-direction: column; align-items: center;}
+    .result-image, .result-card { width: 100%; margin-left: 0;}
+}
+
+input[type="file"] {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 14px;
+    border: 2px dashed #00b894;
+    border-radius: 10px;
+    background: #f7fafd;
+    font-size: 15px;
+    margin-bottom: 24px;
+}
+button, .big-btn, a.big-btn {
+  display: inline-block;
+  background: linear-gradient(90deg, #0984e3 0%, #00b894 100%);
+  color: #fff;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  margin: 18px 0 0 0;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(44,62,80,0.13);
+  transition: background 0.2s, transform 0.2s;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+button:hover, .big-btn:hover, a.big-btn:hover {
+  background: linear-gradient(90deg, #00b894 0%, #0984e3 100%);
+  transform: translateY(-2px) scale(1.04);
+}

@@ -1,0 +1,18 @@
+# Python environment and cache
+__pycache__/
+*.py[cod]
+.env
+venv/
+env/
+
+# Datasets - Do not push raw images
+data/
+
+# Model weights - Upload these to GitHub Releases manually later
+models/*.pt
+models/*.pth
+models/*.h5
+
+# App user uploads - Ignore images uploaded during testing
+static/uploads/*
+!static/uploads/.gitkeep

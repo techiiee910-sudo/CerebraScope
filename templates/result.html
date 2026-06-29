@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prediction Result</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:600,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div id="particles-js"></div>
+    <svg id="svg-neuron-bg" viewBox="0 极客时间
+0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g>
+            <path d="M200 100 Q400 200 600 100 T1000 100 T1400 100" stroke="#0984e3" stroke-width="2" fill="none"/>
+            <circle cx="400" cy="200" r="18" fill="#00b894"/>
+            <circle cx="800" cy="100" r="10" fill="#0984e3"/>
+            <circle cx="1200" cy="100" r="14" fill="#00b894"/>
+            <path d="M500 300 Q700 500 900 300 T1300 300" stroke="#00b894" stroke-width="2" fill="none"/>
+            <circle cx="700" cy="500" r="12" fill="#0984e3"/>
+            <circle cx="1100" cy="300" r="9" fill="#00b894"/>
+        </g>
+    </svg>
+    <div class="container" id="container">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" style="width:244px;height:110px;margin-bottom:18px;border-radius:16px;box-shadow:0 2px 8px rgba(44,62,80,0.13);">
+        <h1 style="margin-bottom:32px;">Prediction Result</h1>
+        <div class="result-flex">
+            <div class="result-image">
+                <img src="{{ image_path }}" alt="MRI Image" style="max-width:350px; border-radius:12px;">
+            </div>
+            <div class="result-content">
+                <div class="results">
+                    <h2>Prediction: <span style="color:#00b894;">{{ pred_class.capitalize() }}</span></h2>
+                    <h3>Confidence: <span style="color:#0984e3;">{{ confidence|round(2) }}%</span></h3>
+                    {% if predictions %}
+                    <h3>All Class Probabilities:</h3>
+                    <ul>
+                        {% for label, prob in predictions.items() %}
+                            <li>{{ label.capitalize() }}: <b>{{ prob|round(2) }}%</b></li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                <form method="post" action="/download_report" style="margin-top:18px;">
+                    <input type="hidden" name="pred_class" value="{{ pred_class }}">
+                    <input type="hidden" name="confidence" value="{{ confidence }}">
+                    <input type="hidden" name="predictions" value="{{ predictions }}">
+                    <input type="hidden" name="image_path" value="{{ image_path }}">
+                    <button type="submit" style="background:#0984e3;margin-top:8px;">⬇️ Download PDF Report</button>
+                </form>
+                <a href="/" style="margin-top:18px;">🔁 Analyze Another Image</a>
+            </div>
+        </div>
+        <div style="margin-top:30px; color:#aaa; font-size:13px;">
+            <span>Made with ❤️ by Abhinav Viswanathula</span>
+        </div>
+    </div>
+    
+    <!-- Single Loader Overlay -->
+    <div id="loader-overlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(255,255,255,0.85);z-index:9999;align-items:center;justify-content:center;">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;width:100vw;">
+            <div style="border:8px solid #eee;border-top:8px solid #00b894;border-bottom:8px solid #0984e3;border-radius:50%;width:70px;height:70px;animation:spin 1s linear infinite;margin-bottom:20px;"></div>
+            <div style="font-size:1.2rem;color:#0984e3;font-weight:700;letter-spacing:1px;text-align:center;">Analyzing MRI...</div>
+        </div>
+    </div>
+    
+    <style>
+    @keyframes spin {
+        0% { transform: rotate(0deg);}
+        100% { transform: rotate(360deg);}
+    }
+    </style>
+    
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+    particlesJS("particles-js", {
+        "particles": {
+            "number": { "value": 60, "density": { "enable": true, "value_area": 900 } },
+            "color": { "value": "#00b894" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.20, "random": true },
+            "size": { "value": 4, "random": true },
+            "line_linked": { "enable": true, "distance": 120, "color": "#0984e3", "opacity": 0.12, "width": 1 },
+            "move": { "enable": true, "speed": 1.2, "direction": "none", "random": true, "straight": false, "out_mode": "out" }
+        },
+        "interactivity": {
+            "detect_on": "canvas",
+            "events": {
+                "onhover": { "enable": true, "mode": "repulse" },
+                "onclick": { "enable": false }
+            },
+            "modes": {
+                "repulse": { "distance": 80, "duration": 0.4 }
+            }
+        },
+        "retina_detect": true
+    });
+
+    // Animate the container from the center
+    document.getElementById('container').style.opacity = 0;
+    setTimeout(function() {
+        document.getElementById('container').style.transition = "opacity 0.7s cubic-bezier(.68,-0.55,.27,1.55)";
+        document.getElementById('container').style.opacity = 1;
+    }, 100);
+    </script>
+</body>
+</html>

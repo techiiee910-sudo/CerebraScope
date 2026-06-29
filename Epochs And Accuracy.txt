@@ -1,0 +1,323 @@
+ EfficientNet Training Starting
+Device: cpu
+🔄 Setting up data augmentation and transforms...
+📂 Loading datasets...
+Classes: ['glioma', 'meningioma', 'no_tumor', 'pituitary']
+🧠 Loading EfficientNet-b0...
+
+=== EPOCH 1/30 ===
+  Batch 1/266 - Loss: 3.8154
+  Batch 11/266 - Loss: 0.8724
+  Batch 21/266 - Loss: 0.9468
+  Batch 31/266 - Loss: 1.3812
+  Batch 41/266 - Loss: 0.6350
+  Batch 51/266 - Loss: 0.2530
+  Batch 61/266 - Loss: 0.6776
+  Batch 71/266 - Loss: 0.4566
+  Batch 81/266 - Loss: 0.6384
+  Batch 91/266 - Loss: 1.4383
+  Batch 101/266 - Loss: 0.0760
+  Batch 111/266 - Loss: 0.2185
+  Batch 121/266 - Loss: 1.6378
+  Batch 131/266 - Loss: 0.3643
+  Batch 141/266 - Loss: 0.6161
+  Batch 151/266 - Loss: 0.1747
+  Batch 161/266 - Loss: 0.4738
+  Batch 171/266 - Loss: 0.2243
+  Batch 181/266 - Loss: 0.7245
+  Batch 191/266 - Loss: 0.1229
+  Batch 201/266 - Loss: 0.4164
+  Batch 211/266 - Loss: 0.1816
+  Batch 221/266 - Loss: 0.5858
+  Batch 231/266 - Loss: 0.2683
+  Batch 241/266 - Loss: 0.1976
+  Batch 251/266 - Loss: 0.2625
+  Batch 261/266 - Loss: 0.0250
+Epoch 1/30 | Train Loss: 0.5789 | Train Acc: 86.30% | Val Loss: 0.6450 | Val Acc: 88.66%
+💾 Saved new best model with accuracy: 88.66%
+✅ Validation loss improved from inf to 0.6450
+
+=== EPOCH 2/30 ===
+  Batch 1/266 - Loss: 0.4760
+  Batch 11/266 - Loss: 0.4348
+  Batch 21/266 - Loss: 0.3301
+  Batch 31/266 - Loss: 0.1496
+  Batch 41/266 - Loss: 0.2892
+  Batch 51/266 - Loss: 0.3629
+  Batch 61/266 - Loss: 0.1903
+  Batch 71/266 - Loss: 0.1801
+  Batch 81/266 - Loss: 0.1453
+  Batch 91/266 - Loss: 0.3334
+  Batch 101/266 - Loss: 0.4344
+  Batch 111/266 - Loss: 0.3451
+  Batch 121/266 - Loss: 0.2228
+  Batch 131/266 - Loss: 0.0659
+  Batch 141/266 - Loss: 0.4151
+  Batch 151/266 - Loss: 0.2076
+  Batch 161/266 - Loss: 0.1267
+  Batch 171/266 - Loss: 0.4761
+  Batch 181/266 - Loss: 0.1210
+  Batch 191/266 - Loss: 0.0776
+  Batch 201/266 - Loss: 0.0722
+  Batch 211/266 - Loss: 0.0724
+  Batch 221/266 - Loss: 0.0452
+  Batch 231/266 - Loss: 0.2972
+  Batch 241/266 - Loss: 0.3047
+  Batch 251/266 - Loss: 0.0748
+  Batch 261/266 - Loss: 0.0905
+Epoch 2/30 | Train Loss: 0.2488 | Train Acc: 93.38% | Val Loss: 0.3845 | Val Acc: 92.24%
+💾 Saved new best model with accuracy: 92.24%
+✅ Validation loss improved from 0.6450 to 0.3845
+
+=== EPOCH 3/30 ===
+  Batch 1/266 - Loss: 0.0335
+  Batch 11/266 - Loss: 0.2192
+  Batch 21/266 - Loss: 0.2589
+  Batch 31/266 - Loss: 0.2877
+  Batch 41/266 - Loss: 0.0119
+  Batch 51/266 - Loss: 0.0675
+  Batch 61/266 - Loss: 0.0973
+  Batch 71/266 - Loss: 0.1226
+  Batch 81/266 - Loss: 0.0701
+  Batch 91/266 - Loss: 0.1493
+  Batch 101/266 - Loss: 0.0368
+  Batch 111/266 - Loss: 0.1713
+  Batch 121/266 - Loss: 0.0790
+  Batch 131/266 - Loss: 0.1389
+  Batch 141/266 - Loss: 0.0214
+  Batch 151/266 - Loss: 0.0070
+  Batch 161/266 - Loss: 0.4826
+  Batch 171/266 - Loss: 0.0207
+  Batch 181/266 - Loss: 0.0178
+  Batch 191/266 - Loss: 0.1562
+  Batch 201/266 - Loss: 0.1458
+  Batch 211/266 - Loss: 0.0303
+  Batch 221/266 - Loss: 0.0283
+  Batch 231/266 - Loss: 0.0746
+  Batch 241/266 - Loss: 0.0675
+  Batch 251/266 - Loss: 0.0300
+  Batch 261/266 - Loss: 0.0084
+Epoch 3/30 | Train Loss: 0.1149 | Train Acc: 96.31% | Val Loss: 0.3040 | Val Acc: 94.36%
+💾 Saved new best model with accuracy: 94.36%
+✅ Validation loss improved from 0.3845 to 0.3040
+
+=== EPOCH 4/30 ===
+  Batch 1/266 - Loss: 0.1026
+  Batch 11/266 - Loss: 0.0284
+  Batch 21/266 - Loss: 0.0259
+  Batch 31/266 - Loss: 0.1558
+  Batch 41/266 - Loss: 0.0341
+  Batch 51/266 - Loss: 0.4231
+  Batch 61/266 - Loss: 0.0050
+  Batch 71/266 - Loss: 0.0459
+  Batch 81/266 - Loss: 0.0255
+  Batch 91/266 - Loss: 0.0143
+  Batch 101/266 - Loss: 0.0099
+  Batch 111/266 - Loss: 0.0004
+  Batch 121/266 - Loss: 0.0171
+  Batch 131/266 - Loss: 0.1738
+  Batch 141/266 - Loss: 0.0128
+  Batch 151/266 - Loss: 0.0868
+  Batch 161/266 - Loss: 0.0909
+  Batch 171/266 - Loss: 0.0036
+  Batch 181/266 - Loss: 0.0541
+  Batch 191/266 - Loss: 0.0388
+  Batch 201/266 - Loss: 0.0153
+  Batch 211/266 - Loss: 0.1055
+  Batch 221/266 - Loss: 0.0515
+  Batch 231/266 - Loss: 0.0185
+  Batch 241/266 - Loss: 0.0016
+  Batch 251/266 - Loss: 0.0137
+  Batch 261/266 - Loss: 0.0675
+Epoch 4/30 | Train Loss: 0.0904 | Train Acc: 97.24% | Val Loss: 0.2890 | Val Acc: 94.78%
+💾 Saved new best model with accuracy: 94.78%
+✅ Validation loss improved from 0.3040 to 0.2890
+
+=== EPOCH 5/30 ===
+  Batch 1/266 - Loss: 0.1868
+  Batch 11/266 - Loss: 0.1007
+  Batch 21/266 - Loss: 0.0329
+  Batch 31/266 - Loss: 0.0994
+  Batch 41/266 - Loss: 0.0021
+  Batch 51/266 - Loss: 0.1323
+  Batch 61/266 - Loss: 0.0582
+  Batch 71/266 - Loss: 0.0613
+  Batch 81/266 - Loss: 0.0058
+  Batch 91/266 - Loss: 0.1172
+  Batch 101/266 - Loss: 0.0171
+  Batch 111/266 - Loss: 0.2138
+  Batch 121/266 - Loss: 0.0077
+  Batch 131/266 - Loss: 0.4741
+  Batch 141/266 - Loss: 0.0671
+  Batch 151/266 - Loss: 0.0339
+  Batch 161/266 - Loss: 0.0096
+  Batch 171/266 - Loss: 0.0190
+  Batch 181/266 - Loss: 0.0799
+  Batch 191/266 - Loss: 0.1320
+  Batch 201/266 - Loss: 0.0253
+  Batch 211/266 - Loss: 0.1893
+  Batch 221/266 - Loss: 0.0211
+  Batch 231/266 - Loss: 0.1295
+  Batch 241/266 - Loss: 0.0027
+  Batch 251/266 - Loss: 0.0085
+  Batch 261/266 - Loss: 0.1068
+Epoch 5/30 | Train Loss: 0.0574 | Train Acc: 98.14% | Val Loss: 0.3237 | Val Acc: 94.85%
+💾 Saved new best model with accuracy: 94.85%
+⏳ EarlyStopping counter: 1/5
+
+=== EPOCH 6/30 ===
+  Batch 1/266 - Loss: 0.1352
+  Batch 11/266 - Loss: 0.0681
+  Batch 21/266 - Loss: 0.1471
+  Batch 31/266 - Loss: 0.0183
+  Batch 41/266 - Loss: 0.0052
+  Batch 51/266 - Loss: 0.0169
+  Batch 61/266 - Loss: 0.0172
+  Batch 71/266 - Loss: 0.0023
+  Batch 81/266 - Loss: 0.0016
+  Batch 91/266 - Loss: 0.0107
+  Batch 101/266 - Loss: 0.0901
+  Batch 111/266 - Loss: 0.1530
+  Batch 121/266 - Loss: 0.0020
+  Batch 131/266 - Loss: 0.0008
+  Batch 141/266 - Loss: 0.0005
+  Batch 151/266 - Loss: 0.0184
+  Batch 161/266 - Loss: 0.0898
+  Batch 171/266 - Loss: 0.0250
+  Batch 181/266 - Loss: 0.1989
+  Batch 191/266 - Loss: 0.0127
+  Batch 201/266 - Loss: 0.0048
+  Batch 211/266 - Loss: 0.0710
+  Batch 221/266 - Loss: 0.0129
+  Batch 231/266 - Loss: 0.1005
+  Batch 241/266 - Loss: 0.0140
+  Batch 251/266 - Loss: 0.0004
+  Batch 261/266 - Loss: 0.0026
+Epoch 6/30 | Train Loss: 0.0393 | Train Acc: 98.54% | Val Loss: 0.4016 | Val Acc: 93.57%
+⏳ EarlyStopping counter: 2/5
+
+=== EPOCH 7/30 ===
+  Batch 1/266 - Loss: 0.0073
+  Batch 11/266 - Loss: 0.0107
+  Batch 21/266 - Loss: 0.0620
+  Batch 31/266 - Loss: 0.0027
+  Batch 41/266 - Loss: 0.0460
+  Batch 51/266 - Loss: 0.0321
+  Batch 61/266 - Loss: 0.0914
+  Batch 71/266 - Loss: 0.0269
+  Batch 81/266 - Loss: 0.0050
+  Batch 91/266 - Loss: 0.0003
+  Batch 101/266 - Loss: 0.0004
+  Batch 111/266 - Loss: 0.0737
+  Batch 121/266 - Loss: 0.0052
+  Batch 131/266 - Loss: 0.1788
+  Batch 141/266 - Loss: 0.0233
+  Batch 151/266 - Loss: 0.0149
+  Batch 161/266 - Loss: 0.0024
+  Batch 171/266 - Loss: 0.0068
+  Batch 181/266 - Loss: 0.0137
+  Batch 191/266 - Loss: 0.1960
+  Batch 201/266 - Loss: 0.1248
+  Batch 211/266 - Loss: 0.1700
+  Batch 221/266 - Loss: 0.0362
+  Batch 231/266 - Loss: 0.0082
+  Batch 241/266 - Loss: 0.0373
+  Batch 251/266 - Loss: 0.0436
+  Batch 261/266 - Loss: 0.1608
+Epoch 7/30 | Train Loss: 0.0532 | Train Acc: 98.26% | Val Loss: 0.4641 | Val Acc: 93.69%
+⏳ EarlyStopping counter: 3/5
+
+=== EPOCH 8/30 ===
+  Batch 1/266 - Loss: 0.0341
+  Batch 11/266 - Loss: 0.0137
+  Batch 21/266 - Loss: 0.0033
+  Batch 31/266 - Loss: 0.0014
+  Batch 41/266 - Loss: 0.0009
+  Batch 51/266 - Loss: 0.0004
+  Batch 61/266 - Loss: 0.0015
+  Batch 71/266 - Loss: 0.0624
+  Batch 81/266 - Loss: 0.0147
+  Batch 91/266 - Loss: 0.0184
+  Batch 101/266 - Loss: 0.0109
+  Batch 111/266 - Loss: 0.0018
+  Batch 121/266 - Loss: 0.0091
+  Batch 131/266 - Loss: 0.0180
+  Batch 141/266 - Loss: 0.0802
+  Batch 151/266 - Loss: 0.0221
+  Batch 161/266 - Loss: 0.1719
+  Batch 171/266 - Loss: 0.0033
+  Batch 181/266 - Loss: 0.0138
+  Batch 191/266 - Loss: 0.1851
+  Batch 201/266 - Loss: 0.0367
+  Batch 211/266 - Loss: 0.0018
+  Batch 221/266 - Loss: 0.0065
+  Batch 231/266 - Loss: 0.0052
+  Batch 241/266 - Loss: 0.0123
+  Batch 251/266 - Loss: 0.0034
+  Batch 261/266 - Loss: 0.0565
+Epoch 8/30 | Train Loss: 0.0305 | Train Acc: 99.08% | Val Loss: 0.4478 | Val Acc: 94.54%
+⏳ EarlyStopping counter: 4/5
+
+=== EPOCH 9/30 ===
+  Batch 1/266 - Loss: 0.0012
+  Batch 11/266 - Loss: 0.0001
+  Batch 21/266 - Loss: 0.0001
+  Batch 31/266 - Loss: 0.0025
+  Batch 41/266 - Loss: 0.0010
+  Batch 51/266 - Loss: 0.0001
+  Batch 61/266 - Loss: 0.0018
+  Batch 71/266 - Loss: 0.0008
+  Batch 81/266 - Loss: 0.0413
+  Batch 91/266 - Loss: 0.0016
+  Batch 101/266 - Loss: 0.0003
+  Batch 111/266 - Loss: 0.0247
+  Batch 121/266 - Loss: 0.0035
+  Batch 131/266 - Loss: 0.0004
+  Batch 141/266 - Loss: 0.0003
+  Batch 151/266 - Loss: 0.0000
+  Batch 161/266 - Loss: 0.1689
+  Batch 171/266 - Loss: 0.0191
+  Batch 181/266 - Loss: 0.0007
+  Batch 191/266 - Loss: 0.0002
+  Batch 201/266 - Loss: 0.0031
+  Batch 211/266 - Loss: 0.0028
+  Batch 221/266 - Loss: 0.0005
+  Batch 231/266 - Loss: 0.0002
+  Batch 241/266 - Loss: 0.0545
+  Batch 251/266 - Loss: 0.0001
+  Batch 261/266 - Loss: 0.0042
+Epoch 9/30 | Train Loss: 0.0094 | Train Acc: 99.72% | Val Loss: 0.5322 | Val Acc: 95.15%
+💾 Saved new best model with accuracy: 95.15%
+⏳ EarlyStopping counter: 5/5
+🛑 Early stopping triggered.
+
+
+
+
+
+
+
+--- Results for EfficientNet-b0 ---
+              precision    recall  f1-score   support
+
+      glioma       1.00      0.84      0.91       399
+  meningioma       0.91      1.00      0.95       421
+    no_tumor       0.93      1.00      0.97       455
+   pituitary       0.99      0.96      0.98       374
+
+    accuracy                           0.95      1649
+   macro avg       0.96      0.95      0.95      1649
+weighted avg       0.96      0.95      0.95      1649
+
+
+--- Results for ResNet18 ---
+              precision    recall  f1-score   support
+
+      glioma       0.88      0.76      0.82       399
+  meningioma       0.78      0.77      0.78       421
+    no_tumor       0.84      0.97      0.90       455
+   pituitary       0.92      0.90      0.91       374
+
+    accuracy                           0.85      1649
+   macro avg       0.86      0.85      0.85      1649
+weighted avg       0.85      0.85      0.85      1649

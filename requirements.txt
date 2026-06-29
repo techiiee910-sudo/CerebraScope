@@ -1,0 +1,8 @@
+Flask
+torch
+torchvision
+Pillow
+timm
+numpy
+reportlab
+scikit-learn
