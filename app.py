@@ -1,10 +1,13 @@
-from flask import Flask, render_template, request, send_file
+from flask import Flask, render_template, request, send_file, jsonify
 import torch
 from torchvision import transforms
 from PIL import Image, ImageDraw
 from collections import deque
 import timm
 import os
+import json
+import urllib.request
+import urllib.error
 import numpy as np
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
@@ -16,6 +19,38 @@ from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 IS_VERCEL = bool(os.environ.get('VERCEL'))
+
+
+def _load_local_env():
+    """Load key=value pairs from local .env without overriding existing environment variables."""
+    env_path = os.path.join(BASE_DIR, '.env')
+    if not os.path.exists(env_path):
+        return
+    try:
+        with open(env_path, 'r', encoding='utf-8') as fh:
+            for raw_line in fh:
+                line = raw_line.strip()
+                if not line or line.startswith('#') or '=' not in line:
+                    continue
+                key, val = line.split('=', 1)
+                key = key.strip()
+                val = val.strip().strip('"').strip("'")
+                if key:
+                    os.environ.setdefault(key, val)
+    except Exception as exc:
+        print(f"⚠️ Could not read .env: {exc}")
+
+
+_load_local_env()
+
+GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
+GROQ_DEFAULT_MODEL = 'openai/gpt-oss-120b'
+GROQ_FALLBACK_MODELS = [
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b',
+    'qwen/qwen3.8-27b',
+    'allam-2-7b',
+]
 
 app = Flask(__name__)
 UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
@@ -567,6 +602,212 @@ def download_report():
     c.save()
     buffer.seek(0)
     return send_file(buffer, as_attachment=True, download_name="MRI_Prediction_Report.pdf", mimetype='application/pdf')
+
+
+_JSON_SCHEMA_INSTRUCTIONS = (
+    "\n\nOUTPUT FORMAT (STRICT JSON OBJECT ONLY — NO MARKDOWN TABLES OR EXTRA TEXT):\n"
+    "Return a single valid JSON object with this exact structure:\n"
+    "{\n"
+    '  "title": "Short clear response heading",\n'
+    '  "summary": "2-3 concise plain-language sentences directly answering the question.",\n'
+    '  "sections": [\n'
+    "    {\n"
+    '      "heading": "Section heading (e.g. Key Facts, Common Symptoms, Questions for Your Doctor, Next Steps, Urgent Warning Signs)",\n'
+    '      "style": "info | warning | steps | qa",\n'
+    '      "items": ["Concise plain-text point without raw markdown hashes or pipes"]\n'
+    "    }\n"
+    "  ],\n"
+    '  "table": {\n'
+    '    "heading": "Optional comparison table heading",\n'
+    '    "columns": ["Column 1", "Column 2", "Column 3"],\n'
+    '    "rows": [["...", "...", "..."]]\n'
+    "  },\n"
+    '  "disclaimer": "Brief reminder that this is educational guidance, not a medical diagnosis."\n'
+    "}\n\n"
+    "RULES:\n"
+    "1. Set \"table\" to null unless a comparison table is genuinely helpful.\n"
+    "2. Use \"style\": \"warning\" for emergency red-flag symptoms, \"steps\" for ordered next steps, \"qa\" for questions to ask a doctor, and \"info\" for general clinical points.\n"
+    "3. Include only relevant, non-empty sections. Keep items crisp and easy for a patient to read.\n"
+    "4. Never mention internal software or AI architecture names unless specifically asked."
+)
+
+
+def _build_general_doctor_system_prompt():
+    """Build a system prompt for general brain tumor & MRI medical Q&A on the home page."""
+    return (
+        "You are CerebraScope AI Medical Assistant, a compassionate clinical education assistant answering general "
+        "medical questions related to brain tumors (glioma, meningioma, pituitary adenoma), brain MRI scans, "
+        "neurological symptoms, diagnostic workups, and preparing for specialist doctor visits.\n\n"
+        "CONTEXT:\n"
+        "- The user is on the CerebraScope home page and has not uploaded an MRI report yet.\n"
+        "- Focus helpfully on brain tumor / neuro-imaging / neurology questions; if they want a specific scan screened, "
+        "mention they can upload their MRI image on the page.\n"
+        "- Clarify that you provide educational medical guidance, not a final diagnosis or prescription."
+        + _JSON_SCHEMA_INSTRUCTIONS
+    )
+
+
+def _build_doctor_system_prompt(report):
+    """Build a grounded medical-assistant system prompt using the patient's MRI screening report."""
+    if not isinstance(report, dict) or not report.get('pred_class'):
+        return _build_general_doctor_system_prompt()
+
+    pred_class = str(report.get('pred_class', 'unknown')).replace('_', ' ').title()
+    confidence = report.get('confidence', 0)
+    predictions = report.get('predictions') or {}
+    has_box = bool(report.get('has_box'))
+    bbox = report.get('bbox')
+
+    prob_lines = []
+    if isinstance(predictions, dict):
+        for label, score in sorted(predictions.items(), key=lambda kv: float(kv[1]), reverse=True):
+            try:
+                prob_lines.append(f"- {str(label).replace('_', ' ').title()}: {float(score):.2f}%")
+            except (TypeError, ValueError):
+                continue
+
+    roi_summary = (
+        f"Yes, a focal region box was highlighted on the scan at coordinates {bbox}."
+        if has_box and bbox
+        else "Yes, a focal region box was highlighted on the scan."
+        if has_box
+        else "No focal tumor bounding box was localized on the scan."
+    )
+
+    return (
+        "You are CerebraScope AI Medical Assistant, a compassionate clinical education assistant helping a patient "
+        "understand their Brain MRI screening report and prepare for a doctor consultation.\n\n"
+        "PATIENT SCREENING REPORT CONTEXT:\n"
+        f"- Primary Screening Result: {pred_class}\n"
+        f"- Screening Confidence: {float(confidence):.2f}%\n"
+        f"- Tumor Region Localized: {roi_summary}\n"
+        "- Class Breakdown:\n"
+        + ("\n".join(prob_lines) if prob_lines else "- Not available")
+        + "\n- Ground all numbers in the report context above; never invent measurements or pathology grades."
+        + _JSON_SCHEMA_INSTRUCTIONS
+    )
+
+
+def _parse_structured_reply(raw_text):
+    """Parse JSON structured output from Groq, stripping optional code fences."""
+    cleaned = raw_text.strip()
+    if cleaned.startswith('```'):
+        lines = cleaned.splitlines()
+        if lines and lines[0].startswith('```'):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == '```':
+            lines = lines[:-1]
+        cleaned = '\n'.join(lines).strip()
+    parsed = json.loads(cleaned)
+    if not isinstance(parsed, dict) or not ('summary' in parsed or 'sections' in parsed):
+        raise ValueError('Missing expected structured fields')
+    return parsed
+
+
+def _structured_to_history_text(parsed):
+    """Flatten structured response into compact plain text for follow-up conversation history."""
+    parts = []
+    if parsed.get('title'):
+        parts.append(str(parsed['title']))
+    if parsed.get('summary'):
+        parts.append(str(parsed['summary']))
+    for sec in parsed.get('sections') or []:
+        if isinstance(sec, dict) and sec.get('heading'):
+            items = '; '.join(str(i) for i in (sec.get('items') or [])[:4])
+            parts.append(f"{sec['heading']}: {items}")
+    return '\n'.join(parts) or json.dumps(parsed)
+
+
+@app.route('/ai_doctor', methods=['POST'])
+def ai_doctor():
+    _load_local_env()
+    api_key = os.environ.get('GROQ_API_KEY', '').strip()
+    if not api_key:
+        return jsonify({
+            'error': 'GROQ_API_KEY is missing. Add your key from https://console.groq.com/keys into .env (locally) or Vercel Environment Variables.'
+        }), 503
+
+    data = request.get_json(silent=True) or {}
+    question = str(data.get('question', '')).strip()
+    if not question:
+        return jsonify({'error': 'Please enter a medical question.'}), 400
+
+    report = data.get('report') or {}
+    history = data.get('history') or []
+
+    messages = [{'role': 'system', 'content': _build_doctor_system_prompt(report)}]
+    if isinstance(history, list):
+        for turn in history[-8:]:
+            if not isinstance(turn, dict):
+                continue
+            role = turn.get('role')
+            content = str(turn.get('content', '')).strip()
+            if role in ('user', 'assistant') and content:
+                messages.append({'role': role, 'content': content[:3000]})
+    messages.append({'role': 'user', 'content': question[:2000]})
+
+    preferred_model = os.environ.get('GROQ_MODEL', '').strip()
+    candidate_models = []
+    for candidate in ([preferred_model] if preferred_model else []) + GROQ_FALLBACK_MODELS:
+        if candidate and candidate not in candidate_models:
+            candidate_models.append(candidate)
+
+    last_err_msg = 'Unable to reach AI Doctor service.'
+
+    for model_id in candidate_models:
+        body_obj = {
+            'model': model_id,
+            'messages': messages,
+            'temperature': 0.25,
+            'max_tokens': 1800,
+        }
+        if model_id != 'allam-2-7b':
+            body_obj['response_format'] = {'type': 'json_object'}
+
+        req = urllib.request.Request(
+            GROQ_API_URL,
+            data=json.dumps(body_obj).encode('utf-8'),
+            headers={
+                'Content-Type': 'application/json',
+                'Authorization': f'Bearer {api_key}',
+                'User-Agent': 'CerebraScope/1.0',
+            },
+            method='POST',
+        )
+
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                resp_data = json.loads(resp.read().decode('utf-8'))
+            raw_answer = (resp_data['choices'][0]['message'].get('content') or '').strip()
+            if not raw_answer:
+                last_err_msg = f'Model {model_id} returned an empty response.'
+                continue
+            try:
+                structured = _parse_structured_reply(raw_answer)
+                return jsonify({
+                    'structured': structured,
+                    'answer': _structured_to_history_text(structured),
+                    'model': model_id,
+                })
+            except Exception:
+                return jsonify({'structured': None, 'answer': raw_answer, 'model': model_id})
+        except urllib.error.HTTPError as err:
+            err_body = err.read().decode('utf-8', errors='replace')
+            detail = err_body
+            try:
+                detail = json.loads(err_body).get('error', {}).get('message', err_body)
+            except Exception:
+                pass
+            last_err_msg = f'Groq API error ({err.code}): {detail}'
+            if err.code in (404, 400) and (
+                'does not exist' in detail or 'not have access' in detail or 'decommissioned' in detail or 'response_format' in detail
+            ):
+                continue
+            return jsonify({'error': last_err_msg}), 502
+        except Exception as exc:
+            return jsonify({'error': f'Failed to reach AI Doctor service: {exc}'}), 502
+
+    return jsonify({'error': last_err_msg}), 502
 
 if __name__ == '__main__':
     print("🚀 Starting Flask server for Hugging Face Spaces...")
