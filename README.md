@@ -1,5 +1,5 @@
 ---
-title: Brain Tumor Detection
+title: CerebraScope
 emoji: 🧠
 colorFrom: blue
 colorTo: indigo
@@ -8,7 +8,9 @@ app_port: 7860
 pinned: false
 ---
 
-# Brain Tumor MRI Classification Platform
+# CerebraScope — Brain Tumor MRI Classification Platform
+
+**Created by:** VENKATA SUNIL TEAMMATES
 
 An end-to-end Deep Learning and Computer Vision application built to classify brain MRI scans into four distinct categories and automatically generate comprehensive clinical diagnostic reports.
 
@@ -28,10 +30,10 @@ An end-to-end Deep Learning and Computer Vision application built to classify br
 
 ## 🛠️ Setup Instructions
 
-1. Clone the repository:
+1. Navigate to the project directory:
    ```bash
-   git clone [https://github.com/Abhinav1296/brain-tumor-mri-classifier.git](https://github.com/Abhinav1296/brain-tumor-mri-classifier.git)
-   cd brain-tumor-mri-classifier
+   cd Brain-Tumor-Detection
+   ```
    
 2. Install Dependencies:
     ```bash

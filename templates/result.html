@@ -1,106 +1,276 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Prediction Result</title>
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
-    <link href="https://fonts.googleapis.com/css?family=Montserrat:600,700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Diagnostic Result — CerebraScope</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%230284c7' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%230d9488'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
-    <div id="particles-js"></div>
-    <svg id="svg-neuron-bg" viewBox="0 极客时间
-0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g>
-            <path d="M200 100 Q400 200 600 100 T1000 100 T1400 100" stroke="#0984e3" stroke-width="2" fill="none"/>
-            <circle cx="400" cy="200" r="18" fill="#00b894"/>
-            <circle cx="800" cy="100" r="10" fill="#0984e3"/>
-            <circle cx="1200" cy="100" r="14" fill="#00b894"/>
-            <path d="M500 300 Q700 500 900 300 T1300 300" stroke="#00b894" stroke-width="2" fill="none"/>
-            <circle cx="700" cy="500" r="12" fill="#0984e3"/>
-            <circle cx="1100" cy="300" r="9" fill="#00b894"/>
-        </g>
-    </svg>
-    <div class="container" id="container">
-        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" style="width:244px;height:110px;margin-bottom:18px;border-radius:16px;box-shadow:0 2px 8px rgba(44,62,80,0.13);">
-        <h1 style="margin-bottom:32px;">Prediction Result</h1>
-        <div class="result-flex">
-            <div class="result-image">
-                <img src="{{ image_path }}" alt="MRI Image" style="max-width:350px; border-radius:12px;">
+    <div class="bg-stage" aria-hidden="true">
+        <div class="bg-dots"></div>
+        <div class="aurora-blob aurora-blob--1"></div>
+        <div class="aurora-blob aurora-blob--2"></div>
+        <div class="aurora-blob aurora-blob--3"></div>
+    </div>
+
+    <div class="app-shell">
+        <header class="topbar">
+            <a href="/" class="brand-group">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="CerebraScope" class="brand-logo">
+                <div class="brand-divider"></div>
+                <div class="brand-meta">
+                    <span class="brand-title">CerebraScope // Diagnostic Readout</span>
+                    <span class="brand-sub">EfficientNet-B0 Inference &amp; Localization Complete</span>
+                </div>
+            </a>
+            <div class="telemetry-pills">
+                <span class="status-pill"><span class="status-dot"></span> INFERENCE COMPLETE</span>
+                <span class="spec-pill">224×224 · SOFTMAX</span>
             </div>
-            <div class="result-content">
-                <div class="results">
-                    <h2>Prediction: <span style="color:#00b894;">{{ pred_class.capitalize() }}</span></h2>
-                    <h3>Confidence: <span style="color:#0984e3;">{{ confidence|round(2) }}%</span></h3>
-                    {% if predictions %}
-                    <h3>All Class Probabilities:</h3>
-                    <ul>
-                        {% for label, prob in predictions.items() %}
-                            <li>{{ label.capitalize() }}: <b>{{ prob|round(2) }}%</b></li>
-                        {% endfor %}
-                    </ul>
+        </header>
+
+        <div class="result-subbar stagger-1">
+            <a href="/" class="back-link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                </svg>
+                Analyze Another MRI
+            </a>
+            <span class="spec-pill">REPORT READY FOR PDF EXPORT</span>
+        </div>
+
+        <main class="result-grid">
+            <!-- Left: PACS MRI Viewport -->
+            <section class="console-panel interactive-card stagger-2" aria-label="Uploaded MRI Viewport">
+                <div class="card-label">
+                    <span>MRI Scan Viewport</span>
+                    <span>{% if boxed_image_path %}GRAD-CAM LOCALIZATION{% else %}PACS VIEWER{% endif %}</span>
+                </div>
+
+                <div class="viewer-frame">
+                    <span class="reticle reticle--tl"></span>
+                    <span class="reticle reticle--tr"></span>
+                    <span class="reticle reticle--bl"></span>
+                    <span class="reticle reticle--br"></span>
+                    <img
+                        id="viewer-mri-img"
+                        class="viewer-img"
+                        src="{{ boxed_image_path if boxed_image_path else image_path }}"
+                        data-raw-src="{{ image_path }}"
+                        data-boxed-src="{{ boxed_image_path or '' }}"
+                        alt="Uploaded brain MRI scan{% if boxed_image_path %} with localized tumor bounding box{% endif %}"
+                    >
+                    <div class="viewer-sweep-once" aria-hidden="true"></div>
+                </div>
+
+                <div class="bbox-telemetry">
+                    {% if bbox %}
+                        <span class="bbox-pill bbox-pill--active">TUMOR BOX: ({{ bbox[0] }}, {{ bbox[1] }}) → ({{ bbox[2] }}, {{ bbox[3] }}) px</span>
+                    {% else %}
+                        <span class="bbox-pill">NO TUMOR REGION LOCALIZED</span>
                     {% endif %}
                 </div>
-                <form method="post" action="/download_report" style="margin-top:18px;">
-                    <input type="hidden" name="pred_class" value="{{ pred_class }}">
-                    <input type="hidden" name="confidence" value="{{ confidence }}">
-                    <input type="hidden" name="predictions" value="{{ predictions }}">
-                    <input type="hidden" name="image_path" value="{{ image_path }}">
-                    <button type="submit" style="background:#0984e3;margin-top:8px;">⬇️ Download PDF Report</button>
-                </form>
-                <a href="/" style="margin-top:18px;">🔁 Analyze Another Image</a>
-            </div>
-        </div>
-        <div style="margin-top:30px; color:#aaa; font-size:13px;">
-            <span>Made with ❤️ by Abhinav Viswanathula</span>
-        </div>
-    </div>
-    
-    <!-- Single Loader Overlay -->
-    <div id="loader-overlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(255,255,255,0.85);z-index:9999;align-items:center;justify-content:center;">
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;width:100vw;">
-            <div style="border:8px solid #eee;border-top:8px solid #00b894;border-bottom:8px solid #0984e3;border-radius:50%;width:70px;height:70px;animation:spin 1s linear infinite;margin-bottom:20px;"></div>
-            <div style="font-size:1.2rem;color:#0984e3;font-weight:700;letter-spacing:1px;text-align:center;">Analyzing MRI...</div>
-        </div>
-    </div>
-    
-    <style>
-    @keyframes spin {
-        0% { transform: rotate(0deg);}
-        100% { transform: rotate(360deg);}
-    }
-    </style>
-    
-    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
-    <script>
-    particlesJS("particles-js", {
-        "particles": {
-            "number": { "value": 60, "density": { "enable": true, "value_area": 900 } },
-            "color": { "value": "#00b894" },
-            "shape": { "type": "circle" },
-            "opacity": { "value": 0.20, "random": true },
-            "size": { "value": 4, "random": true },
-            "line_linked": { "enable": true, "distance": 120, "color": "#0984e3", "opacity": 0.12, "width": 1 },
-            "move": { "enable": true, "speed": 1.2, "direction": "none", "random": true, "straight": false, "out_mode": "out" }
-        },
-        "interactivity": {
-            "detect_on": "canvas",
-            "events": {
-                "onhover": { "enable": true, "mode": "repulse" },
-                "onclick": { "enable": false }
-            },
-            "modes": {
-                "repulse": { "distance": 80, "duration": 0.4 }
-            }
-        },
-        "retina_detect": true
-    });
 
-    // Animate the container from the center
-    document.getElementById('container').style.opacity = 0;
-    setTimeout(function() {
-        document.getElementById('container').style.transition = "opacity 0.7s cubic-bezier(.68,-0.55,.27,1.55)";
-        document.getElementById('container').style.opacity = 1;
-    }, 100);
+                <div class="viewer-controls" role="group" aria-label="MRI image inspection filters">
+                    {% if boxed_image_path %}
+                    <button type="button" class="viewer-btn is-active" id="box-toggle">Tumor Box</button>
+                    {% endif %}
+                    <button type="button" class="viewer-btn is-active" data-filter="normal">Normal</button>
+                    <button type="button" class="viewer-btn" data-filter="contrast">Contrast+</button>
+                    <button type="button" class="viewer-btn" data-filter="invert">Invert</button>
+                    <button type="button" class="viewer-btn" id="zoom-toggle">Zoom 1.25×</button>
+                </div>
+            </section>
+
+            <!-- Right: Diagnostic Readout -->
+            <section class="console-panel interactive-card stagger-3" aria-label="Diagnostic Predictions">
+                <div class="card-label">
+                    <span>Primary Classification</span>
+                    <span>EFFICIENTNET-B0</span>
+                </div>
+
+                <div class="diagnosis-hero" data-class="{{ pred_class }}">
+                    <div>
+                        <div class="diag-status">
+                            {% if pred_class == 'no_tumor' %}
+                                NO TUMOR DETECTED
+                            {% else %}
+                                FINDING DETECTED
+                            {% endif %}
+                        </div>
+                        <h1 class="diag-class-name">{{ pred_class.replace('_', ' ')|title }}</h1>
+                        <p class="diag-note">
+                            {% if pred_class == 'no_tumor' %}
+                                Scan classified as normal brain parenchyma without detectable tumor features.
+                            {% elif pred_class == 'glioma' %}
+                                Imaging patterns align most strongly with glioma class features.
+                            {% elif pred_class == 'meningioma' %}
+                                Imaging patterns align most strongly with meningioma class features.
+                            {% elif pred_class == 'pituitary' %}
+                                Imaging patterns align most strongly with pituitary adenoma features.
+                            {% else %}
+                                Classification derived from 4-class MRI softmax output.
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="gauge-wrap" aria-label="Model confidence {{ confidence|round(2) }} percent">
+                        <svg class="gauge-svg" viewBox="0 0 116 116" aria-hidden="true">
+                            <circle class="gauge-track" cx="58" cy="58" r="46"></circle>
+                            <circle id="confidence-gauge" class="gauge-fill" cx="58" cy="58" r="46" data-target="{{ confidence|round(2) }}"></circle>
+                        </svg>
+                        <div class="gauge-center">
+                            <div id="confidence-counter" class="gauge-value">0.0%</div>
+                            <div class="gauge-label">Confidence</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if predictions %}
+                <h2 class="prob-section-title">Class Probability Distribution</h2>
+                <div class="prob-list" id="prob-list">
+                    {% for label, prob in predictions.items() %}
+                    <div class="prob-row {% if label == pred_class %}is-top{% endif %}" data-label="{{ label }}" data-prob="{{ prob|round(4) }}">
+                        <div class="prob-row-top">
+                            <span>{{ label.replace('_', ' ')|title }}</span>
+                            <span class="prob-pct">{{ prob|round(2) }}%</span>
+                        </div>
+                        <div class="prob-track">
+                            <div class="prob-fill"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="result-actions">
+                    <form method="post" action="/download_report" style="margin:0;">
+                        <input type="hidden" name="pred_class" value="{{ pred_class }}">
+                        <input type="hidden" name="confidence" value="{{ confidence }}">
+                        <input type="hidden" name="predictions" value="{{ predictions }}">
+                        <input type="hidden" name="image_path" value="{{ image_path }}">
+                        <input type="hidden" name="boxed_image_path" value="{{ boxed_image_path or '' }}">
+                        <input type="hidden" name="bbox" value="{{ bbox|join(',') if bbox else '' }}">
+                        <button type="submit" class="btn-primary">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            <span>Download PDF Report</span>
+                        </button>
+                    </form>
+                    <a href="/" class="btn-secondary">New Scan</a>
+                </div>
+
+                <p class="disclaimer">
+                    AI-assisted imaging summary for research and informational use only. Always consult a qualified radiologist or physician for clinical diagnosis.
+                </p>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <span>CerebraScope · Powered by U-Net, ResNet50 &amp; PyTorch</span>
+            <span>Created by VENKATA SUNIL TEAMMATES</span>
+        </footer>
+    </div>
+
+    <script>
+    (function () {
+        document.querySelectorAll('.interactive-card').forEach(function (card) {
+            card.addEventListener('pointermove', function (e) {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+                card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+            });
+        });
+
+        // 1. Animate Radial Confidence Gauge & Counter
+        const gauge = document.getElementById('confidence-gauge');
+        const counter = document.getElementById('confidence-counter');
+        if (gauge && counter) {
+            const targetPct = Math.max(0, Math.min(100, parseFloat(gauge.dataset.target || '0')));
+            const circumference = 2 * Math.PI * 46;
+            const targetOffset = circumference * (1 - targetPct / 100);
+
+            requestAnimationFrame(function () {
+                setTimeout(function () {
+                    gauge.style.strokeDashoffset = targetOffset.toFixed(2);
+                }, 140);
+            });
+
+            const duration = 950;
+            const start = performance.now();
+            function tick(now) {
+                const t = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - t, 3);
+                counter.textContent = (targetPct * eased).toFixed(1) + '%';
+                if (t < 1) requestAnimationFrame(tick);
+                else counter.textContent = targetPct.toFixed(2) + '%';
+            }
+            requestAnimationFrame(tick);
+        }
+
+        // 2. Sort probability rows descending & animate bars smoothly
+        const probList = document.getElementById('prob-list');
+        if (probList) {
+            const rows = Array.from(probList.querySelectorAll('.prob-row'));
+            rows.sort(function (a, b) {
+                return parseFloat(b.dataset.prob || '0') - parseFloat(a.dataset.prob || '0');
+            });
+            rows.forEach(function (row, idx) {
+                probList.appendChild(row);
+                const fill = row.querySelector('.prob-fill');
+                const pct = Math.max(0, Math.min(100, parseFloat(row.dataset.prob || '0')));
+                if (fill) {
+                    fill.style.transitionDelay = (0.18 + idx * 0.09) + 's';
+                    requestAnimationFrame(function () {
+                        setTimeout(function () {
+                            fill.style.transform = 'scaleX(' + (pct / 100).toFixed(4) + ')';
+                        }, 80);
+                    });
+                }
+            });
+        }
+
+        // 3. Interactive PACS MRI Viewer Controls
+        const mriImg = document.getElementById('viewer-mri-img');
+        const filterBtns = document.querySelectorAll('.viewer-btn[data-filter]');
+        const zoomBtn = document.getElementById('zoom-toggle');
+        const boxBtn = document.getElementById('box-toggle');
+
+        if (mriImg) {
+            if (boxBtn && mriImg.dataset.boxedSrc) {
+                boxBtn.addEventListener('click', function () {
+                    const showingBox = boxBtn.classList.toggle('is-active');
+                    mriImg.src = showingBox ? mriImg.dataset.boxedSrc : mriImg.dataset.rawSrc;
+                });
+            }
+
+            filterBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
+                    btn.classList.add('is-active');
+                    mriImg.classList.remove('filter-contrast', 'filter-invert');
+                    const mode = btn.dataset.filter;
+                    if (mode === 'contrast') mriImg.classList.add('filter-contrast');
+                    if (mode === 'invert') mriImg.classList.add('filter-invert');
+                });
+            });
+
+            if (zoomBtn) {
+                zoomBtn.addEventListener('click', function () {
+                    const zoomed = mriImg.classList.toggle('is-zoomed');
+                    zoomBtn.classList.toggle('is-active', zoomed);
+                });
+            }
+        }
+    })();
     </script>
 </body>
 </html>
