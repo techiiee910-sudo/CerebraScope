@@ -211,64 +211,48 @@ PDF_CLASS_STYLES = {
         'accent': '#059669',
         'bg': '#ecfdf5',
         'status': 'NO TUMOR DETECTED',
-        'interpretation': (
-            "The EfficientNet-B0 classifier evaluated the normalized 224x224 RGB MRI scan and found no imaging "
-            "features associated with glioma, meningioma, or pituitary adenoma. No focal tumor bounding box was "
-            "localized on the scan. Clinical correlation with patient symptoms and radiology review remains recommended."
-        ),
         'guidance': [
-            "Routine Physician Review: Share this screening report with your primary care physician or neurologist alongside your clinical history.",
-            "Symptom Monitoring: If headaches, dizziness, seizures, or visual disturbances persist, seek a formal neuroradiologist evaluation.",
-            "Original DICOM Review: Keep original multi-sequence MRI files (T1, T2, FLAIR) available for any specialist follow-up.",
-            "Periodic Follow-Up: Follow standard clinical follow-up intervals advised by your treating doctor."
+            "Routine Physician Review: Share this screening report with your primary care physician or neurologist alongside your medical history.",
+            "Symptom Monitoring: If headaches, dizziness, seizures, nausea, or visual disturbances persist, seek a formal specialist evaluation.",
+            "Original Scan Retention: Keep your original full-resolution MRI files and radiology discs available for future comparison.",
+            "Clinical Correlation: Screening results should always be interpreted together with physical neurological examination findings.",
+            "Follow-Up Schedule: Continue any routine checkups or repeat imaging intervals advised by your treating doctor."
         ],
     },
     'glioma': {
         'accent': '#e11d48',
         'bg': '#fff1f2',
         'status': 'FINDING DETECTED',
-        'interpretation': (
-            "The EfficientNet-B0 model identified imaging characteristics most consistent with the Glioma class. "
-            "The cyan bounding box highlights the primary Grad-CAM activation zone where the model focused during "
-            "classification; this localization aids visual review and does not represent a clinical surgical margin."
-        ),
         'guidance': [
-            "Prompt Specialist Consultation: Schedule an appointment with a Neurologist, Neurosurgeon, or Neuro-Oncologist for formal evaluation.",
-            "Confirmatory Multi-Sequence Imaging: Bring full DICOM series (T1, T1+contrast, T2, FLAIR, DWI) for board-certified neuroradiology reporting.",
-            "Diagnostic Workup: Discuss contrast-enhanced MRI, functional mapping, or biopsy/histopathology planning as advised by your specialist.",
-            "Symptom Assessment: Report any new or worsening headaches, seizures, weakness, speech changes, or vision issues immediately."
+            "Prompt Specialist Consultation: Schedule an appointment with a Neurologist, Neurosurgeon, or Neuro-Oncologist for formal clinical evaluation.",
+            "Complete MRI Series Review: Bring your full original MRI sequences (including contrast-enhanced views) for certified radiologist reporting.",
+            "Diagnostic Workup: Discuss confirmatory imaging, functional brain mapping, or biopsy planning as recommended by your specialist.",
+            "Symptom Assessment: Report any new or worsening headaches, seizures, limb weakness, speech changes, or vision issues promptly.",
+            "Treatment Planning: A multidisciplinary neuro-care team can explain safe monitoring or targeted treatment options tailored to your case."
         ],
     },
     'meningioma': {
         'accent': '#d97706',
         'bg': '#fffbeb',
         'status': 'FINDING DETECTED',
-        'interpretation': (
-            "The EfficientNet-B0 model identified imaging characteristics most consistent with the Meningioma class "
-            "(extra-axial dural-based features). The cyan bounding box indicates the primary Grad-CAM activation region "
-            "supporting this classification and serves as an AI visual aid rather than a clinical measurement."
-        ),
         'guidance': [
-            "Specialist Consultation: Consult a Neurologist or Neurosurgeon promptly to review the MRI findings and clinical presentation.",
-            "Contrast & Volumetric Review: Present complete original DICOM sequences (including T1 post-contrast) for accurate size and dural-tail assessment.",
-            "Management Discussion: Depending on size, location, and symptoms, a specialist will advise observation vs. targeted intervention.",
-            "Neurological Monitoring: Track any focal symptoms such as persistent headaches, visual field changes, hearing loss, or balance issues."
+            "Specialist Consultation: Consult a Neurologist or Neurosurgeon promptly to review these MRI findings alongside your clinical symptoms.",
+            "Contrast & Size Evaluation: Present complete original MRI sequences (including post-contrast scans) to measure exact size and location.",
+            "Management Options: Depending on growth rate, size, and symptoms, your doctor will discuss active monitoring versus targeted treatment.",
+            "Neurological Tracking: Note any persistent headaches, visual field changes, hearing changes, or balance difficulties for your doctor.",
+            "Follow-Up Imaging: Ask your specialist whether scheduled follow-up MRI scans are recommended to monitor stability over time."
         ],
     },
     'pituitary': {
         'accent': '#2563eb',
         'bg': '#eff6ff',
         'status': 'FINDING DETECTED',
-        'interpretation': (
-            "The EfficientNet-B0 model identified imaging characteristics most consistent with the Pituitary adenoma class "
-            "(sellar / parasellar region). The cyan bounding box marks the primary Grad-CAM activation area used by the "
-            "classifier and should be verified on high-resolution thin-slice pituitary MRI sequences."
-        ),
         'guidance': [
-            "Endocrinology & Neurosurgery Review: Consult a Neurologist/Neurosurgeon and an Endocrinologist for coordinated sellar evaluation.",
-            "Hormonal & Lab Panel: Discuss pituitary hormone testing (prolactin, GH/IGF-1, ACTH/cortisol, TSH/free T4) with your doctor.",
-            "Ophthalmic Visual Field Test: Because of proximity to the optic chiasm, ask your doctor whether formal visual field testing is appropriate.",
-            "Dedicated Pituitary MRI: Share original thin-slice coronal and sagittal post-contrast DICOM scans during consultation."
+            "Endocrinology & Neurosurgery Review: Consult both an Endocrinologist and a Neurologist or Neurosurgeon for coordinated evaluation.",
+            "Hormonal Blood Panel: Discuss pituitary hormone testing (such as prolactin, IGF-1, cortisol, and thyroid panels) with your doctor.",
+            "Visual Field Examination: Ask your doctor if a formal eye and visual field check is needed to assess the optic pathway.",
+            "High-Resolution Sellar MRI: Bring dedicated thin-slice pituitary MRI scans when attending your specialist appointment.",
+            "Symptom Checklist: Share any vision changes, unexplained fatigue, headaches, or hormonal symptoms during your consultation."
         ],
     },
 }
@@ -368,10 +352,10 @@ def download_report():
     c.roundRect(margin, strip_y, content_w, strip_h, 6, stroke=1, fill=1)
 
     meta_items = [
-        ("MODALITY", "Cranial MRI"),
-        ("AI BACKBONE", "EfficientNet-B0"),
-        ("INPUT TENSOR", "224 x 224 RGB"),
-        ("LOCALIZATION", "Grad-CAM ROI Box" if has_box else "No Tumor ROI"),
+        ("EXAMINATION", "Cranial Brain MRI"),
+        ("SCREENING SCOPE", "4-Class Evaluation"),
+        ("REPORT STATUS", "Complete"),
+        ("LOCALIZATION", "Tumor Region Boxed" if has_box else "No Tumor Region"),
     ]
     col_w = content_w / len(meta_items)
     for idx, (lbl, val) in enumerate(meta_items):
@@ -388,8 +372,8 @@ def download_report():
 
     # --- MAIN SECTION: MRI VIEWPORT (LEFT) & CLASSIFICATION (RIGHT) ---
     sec1_top = strip_y - 14  # 652
-    img_box_size = 208
-    img_y = sec1_top - img_box_size  # 444
+    img_box_size = 224
+    img_y = sec1_top - img_box_size  # 428
 
     # Dark PACS image frame
     c.setFillColor(HexColor('#0b111d'))
@@ -431,7 +415,7 @@ def download_report():
         if len(parts) == 4:
             roi_text = f"ROI Coordinates: ({parts[0]}, {parts[1]}) to ({parts[2]}, {parts[3]}) px"
         else:
-            roi_text = "Grad-CAM region localized"
+            roi_text = "Tumor region localized"
     else:
         roi_text = "No focal lesion box localized"
     c.drawCentredString(margin + img_box_size / 2, cap_y + 6, roi_text)
@@ -460,7 +444,7 @@ def download_report():
 
     c.setFont("Helvetica", 8)
     c.setFillColor(ink_mid)
-    c.drawString(right_x + 14, diag_y + 14, "Model: EfficientNet-B0 (4-Class Softmax)")
+    c.drawString(right_x + 14, diag_y + 14, "Automated Brain MRI Screening Summary")
 
     c.setFont("Helvetica-Bold", 7)
     c.setFillColor(ink_muted)
@@ -488,82 +472,63 @@ def download_report():
         'no_tumor': '#059669',
     }
     sorted_preds = sorted(predictions.items(), key=lambda kv: float(kv[1]), reverse=True)
-    row_y = prob_top - 42
+    row_y = prob_top - 45
     track_x = right_x + 96
     track_w = right_w - 166
     for label, prob in sorted_preds:
         pct = max(0.0, min(100.0, float(prob)))
         is_top = label == pred_class
-        c.setFont("Helvetica-Bold" if is_top else "Helvetica", 9.2)
+        c.setFont("Helvetica-Bold" if is_top else "Helvetica", 9.4)
         c.setFillColor(ink_dark if is_top else ink_mid)
         c.drawString(right_x + 14, row_y, label.replace('_', ' ').title())
 
         # Bar track
         c.setFillColor(HexColor('#e2e8f0'))
-        c.roundRect(track_x, row_y + 0.5, track_w, 7, 3.5, stroke=0, fill=1)
+        c.roundRect(track_x, row_y + 0.5, track_w, 7.5, 3.75, stroke=0, fill=1)
         if pct > 0.2:
             fill_w = max(5.0, track_w * (pct / 100.0))
             c.setFillColor(HexColor(bar_colors.get(label, '#0284c7')))
-            c.roundRect(track_x, row_y + 0.5, fill_w, 7, 3.5, stroke=0, fill=1)
+            c.roundRect(track_x, row_y + 0.5, fill_w, 7.5, 3.75, stroke=0, fill=1)
 
-        c.setFont("Helvetica-Bold" if is_top else "Helvetica", 9)
+        c.setFont("Helvetica-Bold" if is_top else "Helvetica", 9.2)
         c.setFillColor(ink_dark if is_top else ink_mid)
         c.drawRightString(right_x + right_w - 14, row_y, f"{pct:.2f}%")
-        row_y -= 28
+        row_y -= 31
 
-    # --- SECTION 2: IMAGING INTERPRETATION ---
-    sec2_top = cap_y - 14  # 396
-    sec2_h = 84
-    sec2_y = sec2_top - sec2_h  # 312
-    c.setFillColor(surface_soft)
-    c.setStrokeColor(border_soft)
-    c.roundRect(margin, sec2_y, content_w, sec2_h, 8, stroke=1, fill=1)
-
-    c.setFont("Helvetica-Bold", 8.8)
-    c.setFillColor(ink_dark)
-    c.drawString(margin + 14, sec2_top - 18, "IMAGING INTERPRETATION & LOCALIZATION SUMMARY")
-    _draw_wrapped_lines(
-        c,
-        style['interpretation'],
-        margin + 14,
-        sec2_top - 35,
-        content_w - 28,
-        "Helvetica",
-        8.8,
-        12.5,
-        ink_mid,
-    )
-
-    # --- SECTION 3: DOCTOR CONSULTATION & RECOMMENDED NEXT STEPS ---
-    sec3_top = sec2_y - 12  # 300
-    sec3_h = 178
-    sec3_y = sec3_top - sec3_h  # 122
+    # --- SECTION 2: DOCTOR CONSULTATION & RECOMMENDED NEXT STEPS ---
+    sec3_top = cap_y - 16  # 378
+    sec3_y = 112
+    sec3_h = sec3_top - sec3_y
     c.setFillColor(HexColor('#ffffff'))
     c.setStrokeColor(border_col)
     c.roundRect(margin, sec3_y, content_w, sec3_h, 8, stroke=1, fill=1)
     c.setFillColor(brand_sky)
     c.rect(margin, sec3_y + 8, 4, sec3_h - 16, stroke=0, fill=1)
 
-    c.setFont("Helvetica-Bold", 9.2)
+    c.setFont("Helvetica-Bold", 9.5)
     c.setFillColor(brand_sky)
-    c.drawString(margin + 16, sec3_top - 19, "DOCTOR CONSULTATION & RECOMMENDED NEXT STEPS")
+    c.drawString(margin + 16, sec3_top - 22, "DOCTOR CONSULTATION & RECOMMENDED NEXT STEPS")
 
-    cur_y = sec3_top - 38
+    c.setFont("Helvetica", 8.4)
+    c.setFillColor(ink_muted)
+    c.drawString(margin + 16, sec3_top - 38, "Please review this screening summary together with your original MRI scans during medical consultation:")
+
+    cur_y = sec3_top - 60
     for item in style['guidance']:
         c.setFillColor(brand_teal)
         c.circle(margin + 21, cur_y + 3, 2.5, stroke=0, fill=1)
         cur_y = _draw_wrapped_lines(
             c,
             item,
-            margin + 30,
+            margin + 31,
             cur_y,
-            content_w - 46,
+            content_w - 48,
             "Helvetica",
-            8.7,
-            12,
+            9.0,
+            13,
             ink_dark,
         )
-        cur_y -= 6
+        cur_y -= 9
 
     # --- SECTION 4: PHYSICIAN REVIEW, DISCLAIMER & FOOTER ---
     sign_y = 86
@@ -582,7 +547,7 @@ def download_report():
     c.roundRect(margin, disc_y, content_w, disc_h, 5, stroke=1, fill=1)
     _draw_wrapped_lines(
         c,
-        "Medical Disclaimer: This report is generated by an AI decision-support model for informational and research assistance only. It is NOT a standalone medical diagnosis and must be reviewed alongside full DICOM imaging and clinical findings by a qualified physician.",
+        "Medical Disclaimer: This screening report is provided for informational and clinical decision-support purposes only. It is NOT a standalone medical diagnosis and must be reviewed alongside full original MRI scans and clinical findings by a qualified physician.",
         margin + 10,
         disc_y + 20,
         content_w - 20,
@@ -597,7 +562,7 @@ def download_report():
     c.setFont("Helvetica", 8)
     c.setFillColor(ink_muted)
     c.drawString(margin, 21, "Generated by CerebraScope  |  Created by VENKATA SUNIL TEAMMATES")
-    c.drawRightString(width - margin, 21, "AI Model: EfficientNet-B0  |  Page 1 of 1")
+    c.drawRightString(width - margin, 21, "Clinical Screening Report  |  Page 1 of 1")
 
     c.save()
     buffer.seek(0)
