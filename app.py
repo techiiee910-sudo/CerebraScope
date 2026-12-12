@@ -10,12 +10,17 @@ from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 import io
 import ast
+import base64
 from reportlab.lib.utils import ImageReader
 from datetime import datetime
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+IS_VERCEL = bool(os.environ.get('VERCEL'))
+
 app = Flask(__name__)
-UPLOAD_FOLDER = 'static/uploads'
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
+if not IS_VERCEL:
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 # Model and classes
@@ -25,7 +30,8 @@ class_names = ['glioma', 'meningioma', 'no_tumor', 'pituitary']
 def load_model():
     print("🔄 Loading EfficientNet model for inference...")
     model = timm.create_model('efficientnet_b0', pretrained=False, num_classes=len(class_names))
-    model.load_state_dict(torch.load('models/best_efficientnet.pt', map_location=device))
+    model_path = os.path.join(BASE_DIR, 'models', 'best_efficientnet.pt')
+    model.load_state_dict(torch.load(model_path, map_location=device))
     model.eval()
     print("✅ Model loaded and ready.")
     return model
@@ -93,9 +99,31 @@ def draw_tumor_box(orig_img, bbox):
     return annotated
 
 
-def predict_and_localize(filepath, filename):
+def _pil_to_data_uri(pil_img, max_dim=900):
+    """Encode a PIL image as a compact JPEG data URI for stateless rendering."""
+    copy_img = pil_img.copy()
+    if max(copy_img.size) > max_dim:
+        copy_img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    copy_img.convert('RGB').save(buf, format='JPEG', quality=90, optimize=True)
+    encoded = base64.b64encode(buf.getvalue()).decode('ascii')
+    return f"data:image/jpeg;base64,{encoded}"
+
+
+def _resolve_image_reader(path_or_uri):
+    """Load an ImageReader from either a local file path or a base64 data URI."""
+    if not path_or_uri:
+        return None
+    if path_or_uri.startswith('data:image/') and ',' in path_or_uri:
+        raw = base64.b64decode(path_or_uri.split(',', 1)[1])
+        return ImageReader(io.BytesIO(raw))
+    if os.path.exists(path_or_uri):
+        return ImageReader(path_or_uri)
+    return None
+
+
+def predict_and_localize(img, filename):
     """Run EfficientNet-B0 classification and Grad-CAM tumor box localization."""
-    img = Image.open(filepath).convert('RGB')
     img_tensor = transform(img).unsqueeze(0).to(device)  # type: ignore
 
     feats = model.forward_features(img_tensor)
@@ -107,7 +135,7 @@ def predict_and_localize(filepath, filename):
     confidence = float(np.max(probs)) * 100
     predictions = {c: float(p) * 100 for c, p in zip(class_names, probs)}
 
-    boxed_image_path = None
+    boxed_image_ref = None
     bbox = None
     if pred_class != 'no_tumor':
         grads = torch.autograd.grad(logits[0, pred_idx], feats)[0]
@@ -119,11 +147,15 @@ def predict_and_localize(filepath, filename):
             bbox = _extract_peak_bbox(cam_norm, img.size)
             if bbox is not None:
                 annotated = draw_tumor_box(img, bbox)
-                base_name = os.path.splitext(os.path.basename(filename))[0]
-                boxed_image_path = os.path.join(app.config['UPLOAD_FOLDER'], f"boxed_{base_name}.png")
-                annotated.save(boxed_image_path)
+                if IS_VERCEL:
+                    boxed_image_ref = _pil_to_data_uri(annotated)
+                else:
+                    base_name = os.path.splitext(os.path.basename(filename))[0]
+                    boxed_rel = os.path.join('static', 'uploads', f"boxed_{base_name}.png")
+                    annotated.save(os.path.join(BASE_DIR, boxed_rel))
+                    boxed_image_ref = boxed_rel
 
-    return pred_class, confidence, predictions, boxed_image_path, bbox
+    return pred_class, confidence, predictions, boxed_image_ref, bbox
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
@@ -138,21 +170,30 @@ def index():
             print("❌ No file selected.")
             return render_template('index.html', error="No file selected.")
         
-        filename = str(file.filename)
-        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-        file.save(filepath)
-        print(f"💾 Saved uploaded file to {filepath}")
-        
+        filename = os.path.basename(str(file.filename))
+
         try:
-            pred_class, confidence, predictions, boxed_image_path, bbox = predict_and_localize(filepath, filename)
+            raw_bytes = file.read()
+            img = Image.open(io.BytesIO(raw_bytes)).convert('RGB')
+
+            if IS_VERCEL:
+                image_ref = _pil_to_data_uri(img)
+            else:
+                rel_path = os.path.join('static', 'uploads', filename)
+                with open(os.path.join(BASE_DIR, rel_path), 'wb') as out_f:
+                    out_f.write(raw_bytes)
+                image_ref = rel_path
+                print(f"💾 Saved uploaded file to {image_ref}")
+
+            pred_class, confidence, predictions, boxed_image_path, bbox = predict_and_localize(img, filename)
             print(f"🧠 Prediction: {pred_class} ({confidence:.2f}%)")
             print(f"📊 Probabilities: {[f'{c}: {p:.2f}%' for c, p in predictions.items()]}")
             if bbox:
-                print(f"📦 Tumor bounding box: {bbox} -> {boxed_image_path}")
+                print(f"📦 Tumor bounding box: {bbox}")
 
             return render_template(
                 'result.html',
-                image_path=filepath,
+                image_path=image_ref,
                 boxed_image_path=boxed_image_path,
                 bbox=bbox,
                 pred_class=pred_class,
@@ -261,8 +302,11 @@ def download_report():
     boxed_image_path = request.form.get('boxed_image_path', '')
     bbox_str = request.form.get('bbox', '').strip()
 
-    report_image_path = boxed_image_path if boxed_image_path and os.path.exists(boxed_image_path) else image_path
-    has_box = bool(boxed_image_path and os.path.exists(boxed_image_path))
+    def _is_valid_image_ref(ref):
+        return bool(ref and (ref.startswith('data:image/') or os.path.exists(ref)))
+
+    report_image_path = boxed_image_path if _is_valid_image_ref(boxed_image_path) else image_path
+    has_box = _is_valid_image_ref(boxed_image_path)
 
     try:
         predictions = ast.literal_eval(predictions_str)
@@ -299,7 +343,7 @@ def download_report():
     c.rect(width * 0.6, height - 8, width * 0.4, 8, stroke=0, fill=1)
 
     # --- HEADER ---
-    logo_path = os.path.join('static', 'logo.png')
+    logo_path = os.path.join(BASE_DIR, 'static', 'logo.png')
     if os.path.exists(logo_path):
         c.drawImage(logo_path, margin, height - 74, width=155, height=55, mask='auto', preserveAspectRatio=True, anchor='w')
 
@@ -352,9 +396,9 @@ def download_report():
     c.setStrokeColor(border_col)
     c.roundRect(margin, img_y, img_box_size, img_box_size, 8, stroke=1, fill=1)
 
-    if report_image_path and os.path.exists(report_image_path):
+    mri_img = _resolve_image_reader(report_image_path)
+    if mri_img is not None:
         try:
-            mri_img = ImageReader(report_image_path)
             c.drawImage(
                 mri_img,
                 margin + 4,
