@@ -8,8 +8,9 @@ env/
 # Datasets - Do not push raw images
 data/
 
-# Model weights - Upload these to GitHub Releases manually later
+# Model weights - Allow main inference checkpoint, ignore extra checkpoints
 models/*.pt
+!models/best_efficientnet.pt
 models/*.pth
 models/*.h5
 

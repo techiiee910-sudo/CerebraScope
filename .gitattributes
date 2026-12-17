@@ -1,3 +1,0 @@
-models/best_efficientnet.pt filter=lfs diff=lfs merge=lfs -text
-static/css/logo.png filter=lfs diff=lfs merge=lfs -text
-static/logo.png filter=lfs diff=lfs merge=lfs -text

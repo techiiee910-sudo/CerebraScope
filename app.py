@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw
 from collections import deque
 import timm
 import os
+import sys
 import json
 import urllib.request
 import urllib.error
@@ -19,6 +20,13 @@ from datetime import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 IS_VERCEL = bool(os.environ.get('VERCEL'))
+
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, 'reconfigure'):
+        try:
+            _stream.reconfigure(encoding='utf-8', errors='replace')
+        except Exception:
+            pass
 
 
 def _load_local_env():
@@ -66,7 +74,26 @@ def load_model():
     print("🔄 Loading EfficientNet model for inference...")
     model = timm.create_model('efficientnet_b0', pretrained=False, num_classes=len(class_names))
     model_path = os.path.join(BASE_DIR, 'models', 'best_efficientnet.pt')
-    model.load_state_dict(torch.load(model_path, map_location=device))
+
+    if not os.path.exists(model_path):
+        raise FileNotFoundError(f"Model file not found at {model_path}")
+
+    with open(model_path, 'rb') as f:
+        header = f.read(40)
+    if header.startswith(b'version https://git-lfs.github.com/spec/v1'):
+        raise RuntimeError(
+            "models/best_efficientnet.pt is a Git LFS pointer file instead of actual model weights. "
+            "Run 'git lfs pull' or re-download the repository once binary weights are pushed to GitHub."
+        )
+
+    try:
+        state_dict = torch.load(model_path, map_location=device, weights_only=True)
+    except TypeError:
+        state_dict = torch.load(model_path, map_location=device)
+    except Exception:
+        state_dict = torch.load(model_path, map_location=device, weights_only=False)
+
+    model.load_state_dict(state_dict)
     model.eval()
     print("✅ Model loaded and ready.")
     return model
@@ -145,6 +172,19 @@ def _pil_to_data_uri(pil_img, max_dim=900):
     return f"data:image/jpeg;base64,{encoded}"
 
 
+def _resolve_local_path(path_ref):
+    """Resolve a relative or OS-agnostic static file reference under BASE_DIR."""
+    if not path_ref:
+        return None
+    if os.path.exists(path_ref):
+        return path_ref
+    normalized = path_ref.replace('\\', '/').lstrip('/')
+    candidate = os.path.join(BASE_DIR, *normalized.split('/'))
+    if os.path.exists(candidate):
+        return candidate
+    return None
+
+
 def _resolve_image_reader(path_or_uri):
     """Load an ImageReader from either a local file path or a base64 data URI."""
     if not path_or_uri:
@@ -152,8 +192,9 @@ def _resolve_image_reader(path_or_uri):
     if path_or_uri.startswith('data:image/') and ',' in path_or_uri:
         raw = base64.b64decode(path_or_uri.split(',', 1)[1])
         return ImageReader(io.BytesIO(raw))
-    if os.path.exists(path_or_uri):
-        return ImageReader(path_or_uri)
+    resolved = _resolve_local_path(path_or_uri)
+    if resolved:
+        return ImageReader(resolved)
     return None
 
 
@@ -186,9 +227,9 @@ def predict_and_localize(img, filename):
                     boxed_image_ref = _pil_to_data_uri(annotated)
                 else:
                     base_name = os.path.splitext(os.path.basename(filename))[0]
-                    boxed_rel = os.path.join('static', 'uploads', f"boxed_{base_name}.png")
-                    annotated.save(os.path.join(BASE_DIR, boxed_rel))
-                    boxed_image_ref = boxed_rel
+                    boxed_filename = f"boxed_{base_name}.png"
+                    annotated.save(os.path.join(BASE_DIR, 'static', 'uploads', boxed_filename))
+                    boxed_image_ref = f"static/uploads/{boxed_filename}"
 
     return pred_class, confidence, predictions, boxed_image_ref, bbox
 
@@ -214,10 +255,9 @@ def index():
             if IS_VERCEL:
                 image_ref = _pil_to_data_uri(img)
             else:
-                rel_path = os.path.join('static', 'uploads', filename)
-                with open(os.path.join(BASE_DIR, rel_path), 'wb') as out_f:
+                with open(os.path.join(BASE_DIR, 'static', 'uploads', filename), 'wb') as out_f:
                     out_f.write(raw_bytes)
-                image_ref = rel_path
+                image_ref = f"static/uploads/{filename}"
                 print(f"💾 Saved uploaded file to {image_ref}")
 
             pred_class, confidence, predictions, boxed_image_path, bbox = predict_and_localize(img, filename)
@@ -322,7 +362,7 @@ def download_report():
     bbox_str = request.form.get('bbox', '').strip()
 
     def _is_valid_image_ref(ref):
-        return bool(ref and (ref.startswith('data:image/') or os.path.exists(ref)))
+        return bool(ref and (ref.startswith('data:image/') or _resolve_local_path(ref)))
 
     report_image_path = boxed_image_path if _is_valid_image_ref(boxed_image_path) else image_path
     has_box = _is_valid_image_ref(boxed_image_path)
